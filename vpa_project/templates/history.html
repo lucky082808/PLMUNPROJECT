@@ -1,0 +1,291 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Assistie History</title>
+
+    <!-- REQUIRED FOR MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#ff4f9a">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Assistie">
+
+
+    <style>
+        :root {
+            --bg-black: #0b0b0f;
+            --pink: #ff4f9a;
+            --pink-soft: rgba(255, 79, 154, 0.15);
+            --pink-border: rgba(255, 79, 154, 0.35);
+            --white: #ffffff;
+            --muted: #cfcfd6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-black);
+            color: var(--white);
+            padding: 120px 60px 40px;
+        }
+
+        h1,
+        h2 {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--pink);
+            margin-top: 50px;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 40px 0;
+        }
+
+        /* BUTTONS */
+        button {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--pink-border);
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: var(--pink);
+            border-color: var(--pink);
+            color: #000;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* LIST CARDS */
+        ul {
+            list-style: none;
+            padding: 22px;
+            margin: 20px 0;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            border-radius: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        ul li {
+            padding: 14px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        small {
+            color: var(--muted);
+        }
+
+        /* TOP HEADER */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            padding: 0 40px;
+            background: rgba(11, 11, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        /* ========================= */
+        /* 📱 MOBILE RESPONSIVE */
+        /* ========================= */
+        @media (max-width: 768px) {
+
+            body {
+                padding: 100px 16px 30px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+                height: 64px;
+            }
+
+            .logo-circle {
+                width: 40px;
+                height: 40px;
+            }
+
+            .brand-name {
+                font-size: 1.1rem;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+                margin-top: 40px;
+            }
+
+            ul {
+                padding: 16px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP HEADER -->
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-circle">
+                <img src="{% static 'images/splitbot-robot.gif' %}" alt="Assistie Logo">
+            </div>
+            <span class="brand-name">Assistie</span>
+        </div>
+
+        <a href="/">
+            <button>⬅ Dashboard</button>
+        </a>
+    </div>
+
+    <h1>📜 Task History</h1>
+
+    <hr>
+
+    <ul>
+        {% for task in tasks %}
+        <li>
+            📝<strong>{{ task.title }}</strong><br>
+            <small>Due: {{ task.due_time }}</small><br>
+            Status: {{ task.history_note }}<br>
+
+            {% if task.completed %}
+            <small>Completed at: {{ task.completed_at }}</small><br>
+            {% endif %}
+
+            <button onclick="deleteHistoryTask({{ task.id }})">Delete</button>
+        </li>
+        {% empty %}
+        <li>No history yet</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Past Events</h2>
+
+    <ul>
+        {% for event in events %}
+        <li>
+            📅<strong>{{ event.title }}</strong><br>
+            <small>{{ event.start_time }} → {{ event.end_time }}</small><br>
+            Status: {{ event.history_note }}<br>
+
+            <button onclick="deleteHistoryEvent({{ event.id }})">Delete</button>
+        </li>
+        {% empty %}
+        <li>No past events</li>
+        {% endfor %}
+    </ul>
+
+    <script>
+        function deleteHistoryTask(taskId) {
+            if (!confirm("Delete this task permanently?")) return;
+
+            fetch(`/history/task/delete/${taskId}/`, { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(err => console.error(err));
+        }
+
+        function deleteHistoryEvent(eventId) {
+            if (!confirm("Delete this event permanently?")) return;
+
+            fetch(`/history/event/delete/${eventId}/`, { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(err => console.error(err));
+        }
+
+
+        //PWA
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("{% static 'sw.js' %}")
+                .then(() => console.log("Service Worker registered"))
+                .catch(err => console.error("SW error:", err));
+        }
+    </script>
+
+</body>
+
+</html>

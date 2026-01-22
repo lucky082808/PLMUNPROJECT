@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AssistieDashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#ff4f9a">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Assistie">
+
+
+    <style>
+        /* TOP HEADER */
+        .topbar {
+            position: fixed;
+            top: 5px;
+            left: 0;
+            right: 0;
+
+            height: 110px;
+            padding: env(safe-area-inset-top) 40px 0;
+
+            background: rgba(11, 11, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+
+        /* LEFT BRAND */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--white);
+            letter-spacing: 0.3px;
+        }
+
+        /* SMALL LOGOUT BUTTON */
+        .logout button {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        :root {
+            --bg-black: #0b0b0f;
+            --pink: #ff4f9a;
+            --pink-soft: rgba(255, 79, 154, 0.15);
+            --pink-border: rgba(255, 79, 154, 0.35);
+            --white: #ffffff;
+            --muted: #cfcfd6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-black);
+            color: var(--white);
+            padding: 120px 60px 40px;
+        }
+
+        h1,
+        h2 {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-top: 40px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--pink);
+            margin-top: 50px;
+        }
+
+        p {
+            color: var(--muted);
+            max-width: 800px;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 50px 0;
+        }
+
+        /* BUTTONS */
+        button {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--pink-border);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        button:hover {
+            background: var(--pink);
+            border-color: var(--pink);
+            color: #000;
+        }
+
+        a {
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        /* CARD LISTS */
+        ul {
+            list-style: none;
+            padding: 22px;
+            margin: 20px 0;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            border-radius: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        ul li {
+            padding: 14px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        ul li p {
+            margin: 8px 0 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        small {
+            color: var(--muted);
+        }
+
+        /* TOP ACTION BAR */
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* SECTION SPACING */
+        .section {
+            margin-top: 40px;
+        }
+
+        /* COMPLETION BUTTON */
+        .complete-btn {
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* LOGOUT */
+        .logout {
+            margin-top: 10px;
+        }
+
+        /* SPLASH SCREEN */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #splash.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            animation: splashPulse 2s infinite;
+        }
+
+        .splash-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .splash-logo img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .splash-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes splashPulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+        }
+
+        /* MONITORING GRID (TASKS + EVENTS SIDE BY SIDE) */
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .monitoring-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="{% static 'images/splitbot-robot.gif' %}" alt="Assistie">
+            </div>
+            <div class="splash-text">Assistie</div>
+        </div>
+    </div>
+
+
+
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-circle">
+                <img src="{% static 'images/splitbot-robot.gif' %}" alt="Assistie Logo">
+            </div>
+            <span class="brand-name">Assistie</span>
+        </div>
+
+        <a href="/logout/" class="logout">
+            <button>Logout</button>
+        </a>
+    </div>
+
+    <div class="actions">
+        <a href="/create/"><button>Add Task or Event</button></a>
+        <a href="/manage/"><button>🛠 Manage Tasks & Events</button></a>
+        <a href="/history/"><button>View History</button></a>
+        <a href="/chat/"><button>Chat with Assistant</button></a>
+    </div>
+
+    <hr>
+
+    <h2>What you are working on</h2>
+    <ul>
+        {% for task in overdue_tasks %}
+        <li>
+            📝 <strong>{{ task.title }}</strong><br>
+            <small>Due: {{ task.due_time }}</small>
+            <p>🧠 {{ task.ai_reason }}</p>
+
+            <button class="complete-btn" onclick="completeTask({{ task.id }})">
+                ✅ Mark as completed
+            </button>
+        </li>
+        {% endfor %}
+
+        {% for event in active_events %}
+        <li>
+            📅 <strong>{{ event.title }}</strong><br>
+            <small>{{ event.start_time }} → {{ event.end_time }}</small>
+            <p>🧠 This event is currently ongoing.</p>
+        </li>
+        {% endfor %}
+
+        {% if overdue_tasks|length == 0 and active_events|length == 0 %}
+        <li>Nothing active right now 🎉</li>
+        {% endif %}
+    </ul>
+
+    <hr>
+
+    <div class="monitoring-grid">
+
+        <!-- LEFT: MONITORING TASKS -->
+        <div>
+            <h2>📝 Monitoring Up Comming Task</h2>
+            <ul>
+                {% for task in upcoming_tasks %}
+                <li>
+                    📝<strong>{{ task.title }}</strong><br>
+                    <small>Due: {{ task.due_time }}</small><br>
+
+                    {% if task.priority == 1 %}
+                    🔴 High priority
+                    {% elif task.priority == 2 %}
+                    🟠 Medium priority
+                    {% else %}
+                    🟢 Low priority
+                    {% endif %}
+
+                    {% if task.ai_reason %}
+                    <p>🧠 <em>{{ task.ai_reason }}</em></p>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li>No urgent tasks</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- RIGHT: MONITORING EVENTS -->
+        <div>
+            <h2>📅 Monitoring Up Comming Events / Schedule</h2>
+            <ul>
+                {% for event in upcoming_events %}
+                <li>
+                    📅<strong>{{ event.title }}</strong><br>
+                    <small>{{ event.start_time }} → {{ event.end_time }}</small><br>
+
+                    {% if event.priority == 1 %}
+                    🔴 High priority
+                    {% elif event.priority == 2 %}
+                    🟠 Medium priority
+                    {% else %}
+                    🟢 Low priority
+                    {% endif %}
+
+                    {% if event.ai_reason %}
+                    <p>🧠 <em>{{ event.ai_reason }}</em></p>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li>No urgent events</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+
+    <h2>📝Your Task List</h2>
+    <ul>
+        {% for task in upcoming_tasks %}
+        <li>
+            📝 {{ task.title }} — due {{ task.due_time }}
+        </li>
+        {% empty %}
+        <li>No upcoming task</li>
+        {% endfor %}
+
+    </ul>
+
+    <hr>
+
+    <h2>📅Your schedule/Event List</h2>
+    <ul>
+        {% for event in upcoming_events %}
+        <li>
+            📅<strong>{{ event.title }}</strong><br>
+            <small>{{ event.start_time }} → {{ event.end_time }}</small>
+        </li>
+        {% empty %}
+        <li>No upcoming events</li>
+        {% endfor %}
+    </ul>
+
+</body>
+
+<script>
+
+    window.addEventListener("load", () => {
+        setTimeout(() => {
+            document.getElementById("splash").classList.add("hide");
+        }, 3000); // 3 seconds
+    });
+    function completeTask(taskId) {
+        fetch(`/tasks/complete/${taskId}/`, {
+            method: "POST"
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Request failed");
+                }
+                location.reload();
+            })
+            .catch(error => {
+                console.error("Error completing task:", error);
+                alert("Something went wrong. Please try again.");
+            });
+    }
+
+    //PWA
+
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("{% static 'sw.js' %}")
+            .then(() => console.log("Service Worker registered"))
+            .catch(err => console.error("SW error:", err));
+    }
+</script>
+
+</html>

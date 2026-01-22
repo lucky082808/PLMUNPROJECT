@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Assistie Tasks & Events</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#ff4f9a">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Assistie">
+
+
+    <style>
+        :root {
+            --bg-black: #0b0b0f;
+            --pink: #ff4f9a;
+            --pink-soft: rgba(255, 79, 154, 0.15);
+            --pink-border: rgba(255, 79, 154, 0.35);
+            --white: #ffffff;
+            --muted: #cfcfd6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-black);
+            color: var(--white);
+            padding: 120px 60px 40px;
+        }
+
+        h1,
+        h2 {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--pink);
+            margin-top: 40px;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 40px 0;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* BUTTONS */
+        button {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--pink-border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            margin-right: 6px;
+        }
+
+        button:hover {
+            background: var(--pink);
+            border-color: var(--pink);
+            color: #000;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* LIST CARDS */
+        ul {
+            list-style: none;
+            padding: 22px;
+            margin: 20px 0;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            border-radius: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        ul li {
+            padding: 14px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        small {
+            color: var(--muted);
+        }
+
+        input[type="datetime-local"] {
+            margin-top: 8px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--pink-border);
+            background: transparent;
+            color: var(--white);
+        }
+
+        /* TOP HEADER */
+        .topbar {
+            position: fixed;
+            top: 5px;
+            left: 0;
+            right: 0;
+            height: 110px;
+            padding: 0 40px;
+            background: rgba(11, 11, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP HEADER -->
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-circle">
+                <img src="{% static 'images/splitbot-robot.gif' %}" alt="Assistie Logo">
+            </div>
+            <span class="brand-name">Assistie</span>
+        </div>
+
+        <a href="/">
+            <button>⬅ Dashboard</button>
+        </a>
+    </div>
+
+    <h1>🛠 Manage Tasks & Events</h1>
+
+    <hr>
+
+    <h2>Tasks</h2>
+    <ul>
+        {% for task in tasks %}
+        <li>
+            🧭<strong>{{ task.title }}</strong><br>
+            <small>Due: {{ task.due_time }}</small><br>
+
+            <input type="datetime-local" id="task-{{ task.id }}">
+            <br>
+
+            <button onclick="rescheduleTask({{ task.id }})">Reschedule</button>
+            <button onclick="deleteTask({{ task.id }})">Delete</button>
+
+            {% if task.ai_reason %}
+            <p>🧠 {{ task.ai_reason }}</p>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li>No tasks</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+    <!--
+
+    <h2>Events</h2>
+    <ul>
+        {% for event in events %}
+        <li>
+            📅<strong>{{ event.title }}</strong><br>
+            <small>{{ event.start_time }} → {{ event.end_time }}</small><br>
+
+            <button onclick="deleteEvent({{ event.id }})">Delete</button>
+        </li>
+        {% empty %}
+        <li>No events</li>
+        {% endfor %}
+    </ul>
+       -->
+
+    <script>
+        function deleteTask(taskId) {
+            fetch(`/tasks/delete/${taskId}/`, { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(err => console.error(err));
+        }
+
+        function rescheduleTask(taskId) {
+            const input = document.getElementById(`task-${taskId}`);
+            const newTime = input.value;
+
+            if (!newTime) {
+                alert("Please select a new date & time");
+                return;
+            }
+
+            fetch(`/tasks/reschedule/${taskId}/`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ due_time: newTime })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(err => console.error(err));
+        }
+
+        function deleteEvent(eventId) {
+            fetch(`/events/delete/${eventId}/`, { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(err => console.error(err));
+        }
+
+        // PWA
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("{% static 'sw.js' %}")
+                .then(() => console.log("Service Worker registered"))
+                .catch(err => console.error("SW error:", err));
+        }
+    </script>
+
+</body>
+
+</html>

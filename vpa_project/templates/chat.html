@@ -1,0 +1,699 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Assistie Chat</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#ff4f9a">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Assistie">
+
+
+
+    <style>
+        :root {
+            --bg-black: #0b0b0f;
+            --pink: #ff4f9a;
+            --pink-soft: rgba(255, 79, 154, 0.15);
+            --pink-border: rgba(255, 79, 154, 0.35);
+            --white: #ffffff;
+            --muted: #cfcfd6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-black);
+            color: var(--white);
+            padding: 120px 20px 20px;
+        }
+
+        /* TOP HEADER */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            padding: 0 40px;
+            background: rgba(11, 11, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 70%;
+            height: 70%;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        /* CHAT LAYOUT */
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            color: var(--pink);
+        }
+
+        #chatBox {
+            flex: 1;
+            background: var(--pink-soft);
+            border: 1px solid var(--pink-border);
+            border-radius: 16px;
+            padding: 16px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .msg {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .msg.user {
+            justify-content: flex-end;
+        }
+
+        .msg.assistant {
+            justify-content: flex-start;
+        }
+
+        .bubble {
+            padding: 10px 14px;
+            border-radius: 14px;
+            max-width: 75%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* User bubble (right) */
+        .msg.user .bubble {
+            background: rgba(255, 255, 255, 0.12);
+            border-top-right-radius: 4px;
+        }
+
+        /* Assistant bubble (left) */
+        .msg.assistant .bubble {
+            background: rgba(255, 79, 154, 0.25);
+            border-top-left-radius: 4px;
+        }
+
+        /* INPUT BAR */
+        .input-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-bar input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--pink-border);
+            background: transparent;
+            color: var(--white);
+        }
+
+        .input-bar button {
+            background: transparent;
+            border: 1px solid var(--pink-border);
+            color: var(--white);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .input-bar button:hover {
+            background: var(--pink);
+            color: #000;
+        }
+
+        /* ICON UPLOAD */
+        .upload-icon {
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--pink-border);
+            transition: 0.2s;
+        }
+
+        .upload-icon:hover {
+            background: var(--pink);
+            color: #000;
+        }
+
+        #chatFile {
+            display: none;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            body {
+                padding: 100px 12px 12px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+                height: 64px;
+            }
+
+            .brand-name {
+                font-size: 1.1rem;
+            }
+
+            .bubble {
+                max-width: 90%;
+            }
+        }
+
+        /* =========================
+   VOICE OVERLAY (POPUP)
+========================= */
+        .voice-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .voice-overlay.active {
+            display: flex;
+        }
+
+        /* =========================
+   VOICE CARD
+========================= */
+        .voice-card {
+            background: rgba(15, 15, 25, 0.9);
+            border: 1px solid rgba(255, 79, 154, 0.45);
+            border-radius: 22px;
+            padding: 32px 40px;
+            text-align: center;
+            box-shadow:
+                0 0 25px rgba(255, 79, 154, 0.25),
+                0 0 60px rgba(255, 79, 154, 0.15);
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 🔑 THIS FIXES IT */
+            justify-content: center;
+        }
+
+        /* =========================
+   VOICE TITLE / TEXT
+========================= */
+        .voice-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 22px;
+            color: #ff4f9a;
+            letter-spacing: 0.5px;
+        }
+
+        .voice-hint {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #cfcfd6;
+            opacity: 0.9;
+        }
+
+        /* =========================
+   EXIT BUTTON
+========================= */
+        .exit-voice {
+            margin-top: 22px;
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid rgba(255, 79, 154, 0.5);
+            border-radius: 10px;
+            color: #ff4f9a;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .exit-voice:hover {
+            background: #ff4f9a;
+            color: #000;
+        }
+
+        /* =========================
+   PUSH TO TALK BUTTON
+========================= */
+        .ptt-button {
+            margin: 10px auto 0 auto;
+            /* 🔑 FORCE CENTER */
+            position: relative;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 79, 154, 0.55);
+            background: rgba(255, 79, 154, 0.18);
+            color: #fff;
+            font-size: 36px;
+            cursor: pointer;
+            outline: none;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            transition:
+                transform 0.15s ease,
+                background 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .ptt-button:hover {
+            box-shadow: 0 0 18px rgba(255, 79, 154, 0.4);
+        }
+
+        .ptt-button:active {
+            transform: scale(0.94);
+            background: rgba(255, 79, 154, 0.35);
+        }
+
+        /* =========================
+   PULSING RING
+========================= */
+        .ptt-ring {
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 79, 154, 0.6);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ACTIVE LISTENING STATE */
+        .ptt-button.recording .ptt-ring {
+            animation: pulse 1.3s ease-out infinite;
+            opacity: 1;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.8;
+            }
+
+            70% {
+                transform: scale(1.4);
+                opacity: 0.25;
+            }
+
+            100% {
+                transform: scale(1.7);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="voiceOverlay" class="voice-overlay">
+        <div class="voice-card">
+            <div class="voice-title">Push to Talk</div>
+
+            <button id="pttButton" class="ptt-button" onmousedown="startPTT()" onmouseup="stopPTT()"
+                onmouseleave="stopPTT()" ontouchstart="startPTT()" ontouchend="stopPTT()">
+                🎤
+                <span class="ptt-ring"></span>
+            </button>
+
+            <p class="voice-hint">Hold to speak, release to send</p>
+
+            <button class="exit-voice" onclick="disableVoiceMode()">
+                Exit Voice Mode
+            </button>
+        </div>
+    </div>
+
+
+
+    <!-- TOP HEADER -->
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-circle">
+                <img src="{% static 'images/splitbot-robot.gif' %}">
+            </div>
+            <span class="brand-name">Assistie</span>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center;">
+            <a href="/">
+                <button style="
+                padding:6px 12px;
+                font-size:0.8rem;
+                border:1px solid rgba(255,79,154,0.6);
+                background:transparent;
+                color:white;
+                border-radius:6px;
+                transition:all 0.2s ease;
+            " onmouseover="this.style.boxShadow='0 0 12px rgba(255,79,154,0.8)'"
+                    onmouseout="this.style.boxShadow='none'">
+                    ⬅ Dashboard
+                </button>
+            </a>
+
+            <button onclick="toggleVoiceMode()" style="
+            padding:6px 12px;
+            font-size:0.8rem;
+            border:1px solid rgba(255,79,154,0.6);
+            background:transparent;
+            color:white;
+            border-radius:6px;
+            transition:all 0.2s ease;
+        " onmouseover="this.style.boxShadow='0 0 12px rgba(255,79,154,0.8)'" onmouseout="this.style.boxShadow='none'">
+                📞
+            </button>
+        </div>
+
+
+    </div>
+
+    <div class="chat-container">
+        <h1>Chat</h1>
+
+        <div id="chatBox"></div>
+
+
+
+        <div class="input-bar">
+            <!--
+
+            <label for="chatFile" class="upload-icon">📎</label>
+            <input type="file" id="chatFile" onchange="sendFile()">
+        -->
+
+            <input id="chatInput" type="text" placeholder="Ask me anything...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+    </div>
+
+    <script>
+        function sendMessage() {
+            const msg = chatInput.value;
+            if (!msg) return;
+
+            chatInput.value = "";
+            appendMessage("user", msg);
+
+            fetch("/chat/api/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appendMessage("assistant", data.reply);
+                });
+        }
+
+        function appendMessage(role, content = "", fileUrl = null, fileType = null) {
+            const chatBox = document.getElementById("chatBox");
+
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `msg ${role}`;
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+
+            if (content) bubble.innerText = content;
+
+            if (fileUrl) {
+                if (fileType === "image") {
+                    const img = document.createElement("img");
+                    img.src = fileUrl;
+                    img.style.maxWidth = "200px";
+                    img.style.borderRadius = "8px";
+                    bubble.appendChild(document.createElement("br"));
+                    bubble.appendChild(img);
+                } else {
+                    const link = document.createElement("a");
+                    link.href = fileUrl;
+                    link.innerText = "📎 Download file";
+                    link.target = "_blank";
+                    bubble.appendChild(document.createElement("br"));
+                    bubble.appendChild(link);
+                }
+            }
+
+            msgDiv.appendChild(bubble);
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendFile() {
+            const fileInput = document.getElementById("chatFile");
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            appendMessage(
+                "user",
+                "",
+                URL.createObjectURL(file),
+                file.type.startsWith("image") ? "image" : "file"
+            );
+
+            const formData = new FormData();
+            formData.append("file", file);
+            fileInput.value = "";
+
+            fetch("/chat/upload/", {
+                method: "POST",
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appendMessage("assistant", data.reply);
+                })
+                .catch(() => {
+                    appendMessage("assistant", "❌ File upload failed.");
+                });
+        }
+
+
+
+
+
+
+        /* =========================
+   VOICE STATE
+========================= */
+        let voiceMode = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isSpeaking = false;
+
+        /* =========================
+           VOICE MODE TOGGLE
+        ========================= */
+        function toggleVoiceMode() {
+            voiceMode = !voiceMode;
+
+            const overlay = document.getElementById("voiceOverlay");
+
+            if (voiceMode) {
+                overlay.classList.add("active");
+            } else {
+                overlay.classList.remove("active");
+                stopListening();
+            }
+        }
+
+        function disableVoiceMode() {
+            voiceMode = false;
+            document.getElementById("voiceOverlay").classList.remove("active");
+            stopListening();
+        }
+
+
+        /* =========================
+           PUSH TO TALK – START
+        ========================= */
+        async function startPTT() {
+            if (!voiceMode || isSpeaking || mediaRecorder) return;
+
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+
+            mediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                sendAudioToSTT();
+                mediaRecorder = null;
+            };
+
+            mediaRecorder.start();
+        }
+
+        /* =========================
+           PUSH TO TALK – STOP
+        ========================= */
+        function stopPTT() {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+            }
+        }
+
+        /* =========================
+           SEND AUDIO → STT (BACKEND)
+        ========================= */
+        function sendAudioToSTT() {
+            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            const formData = new FormData();
+            formData.append("audio", audioBlob);
+
+            fetch("/chat/stt/", {
+                method: "POST",
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.text) return;
+
+                    appendMessage("user", data.text);
+                    sendTextToChat(data.text);
+                })
+                .catch(() => {
+                    appendMessage("assistant", "❌ Could not process voice input.");
+                });
+        }
+
+        /* =========================
+           SEND TEXT → CHAT API
+        ========================= */
+        function sendTextToChat(text) {
+            fetch("/chat/api/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: text })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appendMessage("assistant", data.reply);
+                    speakText(data.reply);
+                })
+                .catch(() => {
+                    appendMessage("assistant", "❌ Error processing request.");
+                });
+        }
+
+        /* =========================
+           TEXT TO SPEECH (BACKEND)
+        ========================= */
+        function speakText(text) {
+            isSpeaking = true;
+
+            fetch("/chat/tts/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            })
+                .then(res => res.blob())
+                .then(blob => {
+                    const audioUrl = URL.createObjectURL(blob);
+                    const audio = new Audio(audioUrl);
+
+                    audio.onended = () => {
+                        URL.revokeObjectURL(audioUrl);
+                        isSpeaking = false;
+                    };
+
+                    audio.play();
+                })
+                .catch(() => {
+                    isSpeaking = false;
+                });
+        }
+
+        /* =========================
+           NORMAL TEXT CHAT (UNCHANGED)
+        ========================= */
+        function sendMessage() {
+            const msg = chatInput.value;
+            if (!msg) return;
+
+            chatInput.value = "";
+            appendMessage("user", msg);
+
+            fetch("/chat/api/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appendMessage("assistant", data.reply);
+                });
+        }
+
+        //PWA
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("{% static 'sw.js' %}")
+                .then(() => console.log("Service Worker registered"))
+                .catch(err => console.error("SW error:", err));
+        }
+
+    </script>
+
+</body>
+
+</html>
